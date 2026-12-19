@@ -7,5 +7,5 @@ shops nearby and get their cups by showing a QR code at the counter.
 | --- | --- |
 | [`apps/customer`](apps/customer) | iOS app for coffee drinkers (Flutter) |
 | [`apps/partner`](apps/partner) | iOS app for baristas: scans customers' QR codes (Flutter) |
-| [`backend`](backend) | API, database and payments — not started |
+| [`backend`](backend) | Supabase database, rules and tests (no payment provider yet) |
 | [`docs`](docs) | Product notes and design |
