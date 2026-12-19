@@ -185,3 +185,16 @@ test('team: overview counts, and the log names who did what to whom', async () =
   const bought = log.find(e => e.action === 'subscription_purchased');
   assert.equal(bought.person_name, 'Алия');
 });
+
+test('a name sent with the sign-up lands in the profile; an empty or missing one stays empty', async () => {
+  const signUp = async meta => {
+    const { rows } = await db.query('insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id',
+      [`x${Math.random()}@example.com`, meta]);
+    return (await db.query('select full_name, role from profiles where id = $1', [rows[0].id])).rows[0];
+  };
+  assert.deepEqual(await signUp({ full_name: '  Алия  ' }), { full_name: 'Алия', role: 'customer' });
+  assert.equal((await signUp({ full_name: 'А'.repeat(200) })).full_name.length, 80);
+  assert.equal((await signUp({ full_name: '   ' })).full_name, null);
+  assert.equal((await signUp(null)).full_name, null);
+  assert.equal((await signUp({ role: 'admin' })).role, 'customer', 'metadata cannot set a role');
+});

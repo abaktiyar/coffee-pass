@@ -1,6 +1,8 @@
 class User {
-  const User({required this.name, required this.phone});
+  const User({required this.name, required this.contact});
 
   final String name;
-  final String phone;
+
+  /// Shown under the name: the email the person signs in with.
+  final String contact;
 }

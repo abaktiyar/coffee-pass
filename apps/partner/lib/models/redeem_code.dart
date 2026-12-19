@@ -11,6 +11,9 @@ class RedeemCode {
   /// Unique per code, so that each code is redeemed only once.
   final String nonce;
 
+  /// The code's text, as the backend checks it.
+  String get value => '$_prefix:$_version:$subscriptionId:$nonce';
+
   /// Null for anything that isn't a Coffee Pass code.
   static RedeemCode? tryParse(String scannedText) {
     final parts = scannedText.trim().split(':');

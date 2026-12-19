@@ -9,6 +9,7 @@ what we owe each coffee shop. All the rules live in the database as functions th
 | `supabase/migrations/` | Tables, rules and access rights. A new change goes in a new file; never edit one that is already applied. |
 | `supabase/seed.sql` | The 3 plans and the 8 sample coffee shops the apps showed before (demo data). |
 | `scripts/live-check.sql` | A live check that leaves nothing behind (see below). |
+| `scripts/live-app-flow.mjs` | The apps' own calls against the live project with two test accounts (uses one test cup per run). |
 | `tests/` | Every rule tested against the real migration in an in-memory PostgreSQL (PGlite). No Docker needed. |
 
 ```sh
@@ -19,9 +20,19 @@ npm test      # 42 tests, about 30 s
 
 Supabase project: `coffee-pass`, region Frankfurt, URL `https://cvxpakjagdwvncbhtqxr.supabase.co`.
 Applied there on 2026-12-19 through the dashboard SQL editor: `20261219000000_init.sql` and `seed.sql`
-(nightly payouts job `coffee-pass-nightly-payouts`, `0 22 * * *` UTC). `scripts/live-check.sql` runs a whole
+(nightly payouts job `coffee-pass-nightly-payouts`, `0 22 * * *` UTC). On 2026-12-20: `20261220000000_name_from_sign_up.sql`. `scripts/live-check.sql` runs a whole
 customer and barista flow on the live database and rolls it back; paste it into the SQL editor after a change.
 Until the Supabase CLI is set up, apply each new migration the same way and note it here.
+
+Sign-in is email and password for now. **"Confirm email" is off** in Authentication → Sign In / Providers
+(since 2026-12-20), because Supabase's built-in mailer sends only a few emails an hour. Turn it back on with a
+real email provider (or switch to SMS) before real customers. Staff accounts: the team adds a user in
+Authentication → Users, then `admin_set_staff(cafe, email, 'barista')`.
+
+`node backend/scripts/live-app-flow.mjs` signs in as `check.customer@example.com` and
+`check.barista@example.com` (barista at the demo shop Зерно) with passwords from `test-accounts.local.json` at
+the repo root, which is gitignored and stays on one computer. Their cups count as served at Зерно, so a test
+payout for Зерно appears after the nightly run: it's test money for a demo shop and is never transferred.
 The apps use the URL and the public **anon** key only. Never put the service_role key or the database password in
 an app or in this repo (it is public).
 
