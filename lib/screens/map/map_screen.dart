@@ -19,6 +19,9 @@ const _tileAttribution = '© OpenStreetMap contributors';
 const _userAgentPackageName = 'kz.coffeepass.coffeePass';
 
 const _defaultZoom = 14.0;
+// The map tiles are always light, so things drawn on the map keep light-mode
+// colors in dark mode too.
+const _onMapMutedColor = Color(0xFF6E6E73);
 final _almatyCenter = LatLng(43.2380, 76.9450);
 
 class MapScreen extends StatefulWidget {
@@ -92,7 +95,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
     final safePadding = MediaQuery.paddingOf(context);
     final userLocation = state.userLocation;
     final now = DateTime.now();
@@ -190,8 +193,8 @@ class _MapScreenState extends State<MapScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.background.withValues(alpha: 0.9),
-                  AppColors.background.withValues(alpha: 0),
+                  theme.scaffoldBackgroundColor.withValues(alpha: 0.9),
+                  theme.scaffoldBackgroundColor.withValues(alpha: 0),
                 ],
               ),
             ),
@@ -211,8 +214,8 @@ class _MapScreenState extends State<MapScreen> {
                   // Required by the tile server.
                   Text(
                     _tileAttribution,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: _onMapMutedColor,
                       shadows: const [
                         Shadow(color: Colors.white, blurRadius: 4),
                       ],
@@ -224,17 +227,17 @@ class _MapScreenState extends State<MapScreen> {
                     child: Container(
                       width: 48,
                       height: 48,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface,
                         shape: BoxShape.circle,
                         boxShadow: AppShadows.raised,
                       ),
                       child: _isLocating
                           ? const CupertinoActivityIndicator()
-                          : const Icon(
+                          : Icon(
                               CupertinoIcons.location_fill,
                               size: 20,
-                              color: AppColors.espresso,
+                              color: theme.colorScheme.onSurface,
                               semanticLabel: 'Моё местоположение',
                             ),
                     ),
@@ -292,7 +295,7 @@ class _ShopPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOpen ? AppColors.espresso : AppColors.textSecondary;
+    final color = isOpen ? AppColors.espresso : _onMapMutedColor;
     final size = isSelected ? 48.0 : 36.0;
 
     return Center(

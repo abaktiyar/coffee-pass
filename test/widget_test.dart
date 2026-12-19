@@ -1,10 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:coffee_pass/app.dart';
+import 'package:coffee_pass/data/account_repository.dart';
 import 'package:coffee_pass/data/coffee_shop_repository.dart';
+import 'package:coffee_pass/data/settings_repository.dart';
 import 'package:coffee_pass/data/subscription_repository.dart';
 import 'package:coffee_pass/models/subscription.dart';
 import 'package:coffee_pass/services/location_service.dart';
@@ -39,20 +43,31 @@ Future<void> _pumpApp(
   WidgetTester tester, {
   Subscription? subscription,
   bool isLocationAvailable = true,
+  bool isSignedIn = true,
+  String? savedThemeMode,
 }) async {
+  // iPhone 18 Pro screen, with its status bar and home indicator.
+  tester.view
+    ..physicalSize = const Size(1206, 2622)
+    ..devicePixelRatio = 3
+    ..padding = const FakeViewPadding(top: 186, bottom: 102);
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({
+    'signed_in': isSignedIn,
+    'theme_mode': ?savedThemeMode,
+  });
   final state = AppState(
+    accountRepository: AccountRepository(),
     shopRepository: CoffeeShopRepository(),
     subscriptionRepository: SubscriptionRepository(
       activeSubscription: subscription,
     ),
+    settingsRepository: SettingsRepository(),
     locationService: _FakeLocationService(
       isLocationAvailable ? _centralAlmaty : null,
     ),
-  );
+  )..start();
   await tester.pumpWidget(CoffeePassApp(state: state));
-  state
-    ..loadShops()
-    ..loadSubscription();
   // Let the repositories' simulated delays finish.
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
@@ -92,7 +107,12 @@ void main() {
     await _openTab(tester, 'Кофейни');
 
     // Tapping first puts the iOS search bar into search mode, as for a user.
-    await tester.tap(find.byType(CupertinoSearchTextField));
+    // The bar itself takes this tap to enter search mode, so the tap doesn't
+    // land on the field directly.
+    await tester.tap(
+      find.byType(CupertinoSearchTextField),
+      warnIfMissed: false,
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(CupertinoSearchTextField), 'панфилова');
     await tester.pumpAndSettle();
@@ -208,5 +228,94 @@ void main() {
     await tester.tap(find.text('Двойной'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Перейти за 42\u00A0900\u00A0₸ в месяц'), findsOneWidget);
+  });
+
+  testWidgets('first launch shows the intro, then the app', (tester) async {
+    await _pumpApp(tester, isSignedIn: false);
+
+    expect(find.text('Кофе по подписке'), findsOneWidget);
+    await tester.tap(find.text('Далее'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Далее'));
+    await tester.pumpAndSettle();
+    expect(find.text('Кофейни рядом'), findsOneWidget);
+
+    await tester.tap(find.text('Продолжить'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Карта'), findsOneWidget);
+    expect(find.byKey(const ValueKey('shop-marker-zerno')), findsOneWidget);
+  });
+
+  testWidgets('signing out returns to the intro', (tester) async {
+    await _pumpApp(tester);
+    await _openTab(tester, 'Профиль');
+    expect(find.text('Алия'), findsOneWidget);
+
+    // Scroll out from under the floating tab bar first.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выйти'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выйти').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Кофе по подписке'), findsOneWidget);
+  });
+
+  testWidgets('a purchase shows up in the payments', (tester) async {
+    await _pumpApp(tester);
+    await _openTab(tester, 'Профиль');
+    await tester.tap(find.text('Оформить подписку'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Лайт'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.textContaining('Оформить за'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+
+    await _openTab(tester, 'Профиль');
+    await tester.tap(find.text('Платежи'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Подписка «Лайт»'), findsOneWidget);
+    expect(find.text('9\u00A0900\u00A0₸'), findsOneWidget);
+  });
+
+  testWidgets('every screen renders in dark mode', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await _pumpApp(tester, subscription: _dailySubscription(cupsUsed: 8));
+
+    for (final tab in ['Кофейни', 'QR-код', 'Профиль', 'Карта']) {
+      await _openTab(tester, tab);
+    }
+    await _openTab(tester, 'Профиль');
+    await tester.tap(find.text('Сменить тариф'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Ваш тариф'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the appearance setting switches and is remembered', (
+    tester,
+  ) async {
+    Brightness appBrightness() =>
+        Theme.of(tester.element(find.text('Профиль').first)).brightness;
+
+    await _pumpApp(tester);
+    await _openTab(tester, 'Профиль');
+    expect(appBrightness(), Brightness.light);
+
+    await tester.tap(find.text('Тёмное'));
+    await tester.pumpAndSettle();
+    expect(appBrightness(), Brightness.dark);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('theme_mode'), 'dark');
+
+    // A fresh start with the saved choice opens dark.
+    await _pumpApp(tester, savedThemeMode: 'dark');
+    expect(appBrightness(), Brightness.dark);
   });
 }

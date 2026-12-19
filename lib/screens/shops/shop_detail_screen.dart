@@ -48,7 +48,7 @@ class ShopDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   DecoratedBox(
-                    decoration: cardDecoration,
+                    decoration: cardDecoration(context),
                     child: Column(
                       children: [
                         _InfoRow(
@@ -58,11 +58,7 @@ class ShopDetailScreen extends StatelessWidget {
                               ? null
                               : formatDistance(distanceMeters),
                         ),
-                        const Divider(
-                          height: 1,
-                          indent: 50,
-                          color: AppColors.separator,
-                        ),
+                        const Divider(height: 1, indent: 50),
                         _InfoRow(
                           icon: CupertinoIcons.clock,
                           text:
@@ -88,7 +84,7 @@ class ShopDetailScreen extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.surface,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: AppShadows.card,
                           ),
@@ -116,19 +112,20 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
     final trailing = this.trailing;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.espresso),
+          Icon(icon, size: 20, color: colors.secondary),
           const SizedBox(width: 14),
           Expanded(child: Text(text, style: textTheme.bodyLarge)),
           if (trailing != null)
             Text(
               trailing,
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: colors.onSurfaceVariant,
               ),
             ),
         ],

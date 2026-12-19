@@ -13,6 +13,10 @@ import '../../widgets/app_button.dart';
 import '../../widgets/message_view.dart';
 import '../subscription/plans_screen.dart';
 
+/// The code panel is always white so the code scans reliably, so its text
+/// uses fixed colors in dark mode too.
+const _codePanelMutedColor = Color(0xFF8A8A8E);
+
 /// The one-time code the user shows at the counter to get a cup.
 class QrScreen extends StatefulWidget {
   const QrScreen({super.key});
@@ -130,7 +134,7 @@ class _QrScreenState extends State<QrScreen> {
               'Покажите код бариста',
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
           else
@@ -190,7 +194,8 @@ class _QrScreenState extends State<QrScreen> {
               ),
             ),
           ),
-          if (!isValid) const CupertinoActivityIndicator(),
+          if (!isValid)
+            const CupertinoActivityIndicator(color: _codePanelMutedColor),
         ],
       );
     }
@@ -198,15 +203,23 @@ class _QrScreenState extends State<QrScreen> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Не удалось получить код', style: textTheme.bodyMedium),
+          Text(
+            'Не удалось получить код',
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.espresso),
+          ),
           CupertinoButton(
             onPressed: _issueToken,
-            child: const Text('Повторить'),
+            child: const Text(
+              'Повторить',
+              style: TextStyle(color: AppColors.espressoLight),
+            ),
           ),
         ],
       );
     }
-    return const Center(child: CupertinoActivityIndicator());
+    return const Center(
+      child: CupertinoActivityIndicator(color: _codePanelMutedColor),
+    );
   }
 
   Widget _buildNoCupsLeft(Subscription subscription, TextTheme textTheme) {
@@ -216,12 +229,12 @@ class _QrScreenState extends State<QrScreen> {
         Text(
           'Чашки на этот месяц закончились',
           textAlign: TextAlign.center,
-          style: textTheme.titleMedium,
+          style: textTheme.titleMedium?.copyWith(color: AppColors.espresso),
         ),
         const SizedBox(height: 6),
         Text(
           'Новые появятся ${formatDate(subscription.expiresAt)}',
-          style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          style: textTheme.bodySmall?.copyWith(color: _codePanelMutedColor),
         ),
       ],
     );
@@ -309,13 +322,15 @@ class _Pass extends StatelessWidget {
                 style: textTheme.headlineSmall?.copyWith(color: Colors.white),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${pluralRu(cupsLeft, 'чашка', 'чашки', 'чашек')} '
-                'из $cupsTotal',
-                style: mutedStyle,
+              Flexible(
+                child: Text(
+                  '${pluralRu(cupsLeft, 'чашка', 'чашки', 'чашек')} '
+                  'из $cupsTotal',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: mutedStyle,
+                ),
               ),
-              const Spacer(),
-              Text(footnote, style: mutedStyle),
             ],
           ),
           const SizedBox(height: 12),
@@ -329,9 +344,27 @@ class _Pass extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            'Действует до ${formatDate(subscription.expiresAt)}',
-            style: mutedStyle,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Действует до ${formatDate(subscription.expiresAt)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: mutedStyle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  footnote,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: mutedStyle,
+                ),
+              ),
+            ],
           ),
         ],
       ),

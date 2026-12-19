@@ -86,6 +86,7 @@ class _GlassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = BorderRadius.all(Radius.circular(30));
+    final colors = Theme.of(context).colorScheme;
     final labelStyle = Theme.of(context).textTheme.labelSmall;
 
     return SafeArea(
@@ -104,10 +105,10 @@ class _GlassTabBar extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: colors.surface.withValues(alpha: 0.72),
                   borderRadius: radius,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: colors.onSurface.withValues(alpha: 0.06),
                     width: 0.5,
                   ),
                 ),
@@ -118,8 +119,8 @@ class _GlassTabBar extends StatelessWidget {
                       final (index, item) = entry;
                       final isSelected = index == selectedIndex;
                       final color = isSelected
-                          ? AppColors.espresso
-                          : AppColors.textSecondary;
+                          ? colors.onSurface
+                          : colors.onSurfaceVariant;
                       return Expanded(
                         child: Pressable(
                           onTap: () => onSelect(index),
@@ -129,7 +130,7 @@ class _GlassTabBar extends StatelessWidget {
                             height: 52,
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.espresso.withValues(alpha: 0.08)
+                                  ? colors.onSurface.withValues(alpha: 0.08)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(24),
                             ),

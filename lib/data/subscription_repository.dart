@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import '../models/payment.dart';
 import '../models/redeem_token.dart';
 import '../models/subscription.dart';
 
@@ -12,6 +13,7 @@ class SubscriptionRepository {
   static const _tokenLifetime = Duration(minutes: 1);
 
   Subscription? _activeSubscription;
+  final _payments = <Payment>[];
 
   Future<List<SubscriptionPlan>> fetchPlans() async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -23,11 +25,21 @@ class SubscriptionRepository {
     return _activeSubscription;
   }
 
+  /// Newest first.
+  Future<List<Payment>> fetchPayments() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    return List.unmodifiable(_payments);
+  }
+
   /// Nothing is charged yet. Real payments go through a payment provider:
   /// coffee is a physical good, so Apple's in-app purchase doesn't apply.
   Future<Subscription> purchase(SubscriptionPlan plan) async {
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     final now = DateTime.now();
+    _payments.insert(
+      0,
+      Payment(planTitle: plan.title, amountTenge: plan.priceTenge, paidAt: now),
+    );
     return _activeSubscription = Subscription(
       id: 'sub_${now.microsecondsSinceEpoch}',
       plan: plan,

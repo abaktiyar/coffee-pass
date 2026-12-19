@@ -1,57 +1,69 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Colors that are the same in light and dark mode. Everything else comes
+/// from the theme's [ColorScheme].
 abstract final class AppColors {
-  static const background = Color(0xFFF5F2EE);
   static const espresso = Color(0xFF2A1D15);
   static const espressoLight = Color(0xFF4B3527);
   static const caramel = Color(0xFFD39A5B);
-  static const textPrimary = Color(0xFF1D1712);
-  static const textSecondary = Color(0xFF8C8279);
-  static const separator = Color(0x14000000);
-  static const open = Color(0xFF34A853);
-  static const closed = Color(0xFFD9483B);
-  static const star = Color(0xFFF2A93B);
+  static const open = Color(0xFF34C759);
+  static const closed = Color(0xFFFF453A);
+  static const star = Color(0xFFFF9F0A);
   static const userLocation = Color(0xFF0A84FF);
 }
 
 abstract final class AppShadows {
   static const card = [
-    BoxShadow(color: Color(0x102A1D15), blurRadius: 20, offset: Offset(0, 6)),
-    BoxShadow(color: Color(0x0A2A1D15), blurRadius: 2, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x0F000000), blurRadius: 16, offset: Offset(0, 4)),
   ];
   static const raised = [
-    BoxShadow(color: Color(0x2E2A1D15), blurRadius: 28, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x26000000), blurRadius: 24, offset: Offset(0, 10)),
   ];
 }
 
-const cardDecoration = BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.all(Radius.circular(20)),
+BoxDecoration cardDecoration(BuildContext context) => BoxDecoration(
+  color: Theme.of(context).colorScheme.surface,
+  borderRadius: const BorderRadius.all(Radius.circular(20)),
   boxShadow: AppShadows.card,
 );
 
-ThemeData buildAppTheme() {
-  final base = ThemeData(
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.espresso,
-      secondary: AppColors.caramel,
-      surface: Colors.white,
-      onSurface: AppColors.textPrimary,
-      onSurfaceVariant: AppColors.textSecondary,
-      outline: Color(0xFFBDB3AA),
-      error: AppColors.closed,
-    ),
+/// iOS system colors: grouped grey background with white cards in light mode,
+/// black background with dark grey cards in dark mode.
+ThemeData buildAppTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  final background = isDark ? Colors.black : const Color(0xFFF2F2F7);
+  final colorScheme = ColorScheme(
+    brightness: brightness,
+    primary: isDark ? Colors.white : const Color(0xFF111111),
+    onPrimary: isDark ? Colors.black : Colors.white,
+    secondary: isDark ? const Color(0xFFC8A27A) : const Color(0xFF6F4E37),
+    onSecondary: isDark ? Colors.black : Colors.white,
+    surface: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+    onSurface: isDark ? Colors.white : Colors.black,
+    onSurfaceVariant: isDark
+        ? const Color(0xFF98989F)
+        : const Color(0xFF8A8A8E),
+    outlineVariant: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
+    error: AppColors.closed,
+    onError: Colors.white,
   );
+  final base = ThemeData(colorScheme: colorScheme);
   final text = base.textTheme;
 
   // Sizes and letter spacing follow Apple's SF Pro tracking table.
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.background,
+    scaffoldBackgroundColor: background,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
+    dividerColor: colorScheme.outlineVariant,
     textTheme: text
         .copyWith(
+          headlineMedium: text.headlineMedium?.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.36,
+          ),
           headlineSmall: text.headlineSmall?.copyWith(
             fontSize: 34,
             fontWeight: FontWeight.w700,
@@ -98,8 +110,8 @@ ThemeData buildAppTheme() {
           ),
         )
         .apply(
-          bodyColor: AppColors.textPrimary,
-          displayColor: AppColors.textPrimary,
+          bodyColor: colorScheme.onSurface,
+          displayColor: colorScheme.onSurface,
         ),
     pageTransitionsTheme: PageTransitionsTheme(
       builders: {
@@ -108,13 +120,16 @@ ThemeData buildAppTheme() {
       },
     ),
     cupertinoOverrideTheme: CupertinoThemeData(
-      primaryColor: AppColors.espresso,
-      scaffoldBackgroundColor: AppColors.background,
-      barBackgroundColor: AppColors.background.withValues(alpha: 0.85),
+      brightness: brightness,
+      primaryColor: colorScheme.primary,
+      scaffoldBackgroundColor: background,
+      barBackgroundColor: background.withValues(alpha: 0.85),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.espresso,
+      backgroundColor: isDark
+          ? const Color(0xFF2C2C2E)
+          : const Color(0xFF1C1C1E),
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       contentTextStyle: text.bodyMedium?.copyWith(

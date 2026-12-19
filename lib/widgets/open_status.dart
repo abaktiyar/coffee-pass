@@ -31,7 +31,7 @@ class OpenStatus extends StatelessWidget {
                 ? 'Открыто до ${shop.closesAtLabel}'
                 : 'Закрыто до ${shop.opensAtLabel}',
             style: (style ?? Theme.of(context).textTheme.bodySmall)?.copyWith(
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),

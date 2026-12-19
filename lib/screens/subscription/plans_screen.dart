@@ -171,8 +171,9 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
     final mutedStyle = textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: colors.onSurfaceVariant,
     );
 
     return Pressable(
@@ -181,10 +182,10 @@ class _PlanCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.espresso : Colors.transparent,
+            color: isSelected ? colors.primary : Colors.transparent,
             width: 2,
           ),
           boxShadow: isSelected ? AppShadows.raised : AppShadows.card,
@@ -195,28 +196,30 @@ class _PlanCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  // Wraps the badge onto its own line when space runs out.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(plan.title, style: textTheme.titleLarge),
-                      if (isCurrent) ...[
-                        const SizedBox(width: 8),
+                      if (isCurrent)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.caramel.withValues(alpha: 0.18),
+                            color: colors.secondary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             'Ваш тариф',
                             style: textTheme.labelMedium?.copyWith(
-                              color: AppColors.espressoLight,
+                              color: colors.secondary,
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                   const SizedBox(height: 4),

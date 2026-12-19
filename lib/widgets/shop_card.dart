@@ -23,12 +23,13 @@ class ShopCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final mutedColor = Theme.of(context).colorScheme.onSurfaceVariant;
     final distanceMeters = this.distanceMeters;
 
     return Pressable(
       onTap: onTap,
       child: Container(
-        decoration: cardDecoration,
+        decoration: cardDecoration(context),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,26 +50,22 @@ class ShopCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               shop.address,
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: textTheme.bodyMedium?.copyWith(color: mutedColor),
             ),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(child: OpenStatus(shop: shop)),
                 if (distanceMeters != null) ...[
-                  const Icon(
+                  Icon(
                     CupertinoIcons.location_fill,
                     size: 12,
-                    color: AppColors.textSecondary,
+                    color: mutedColor,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     formatDistance(distanceMeters),
-                    style: textTheme.labelMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                    style: textTheme.labelMedium?.copyWith(color: mutedColor),
                   ),
                 ],
               ],

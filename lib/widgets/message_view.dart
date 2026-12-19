@@ -17,6 +17,7 @@ class MessageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final action = this.action;
     return Center(
       child: Padding(
@@ -27,19 +28,20 @@ class MessageView extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
                 shape: BoxShape.circle,
                 boxShadow: AppShadows.card,
               ),
-              child: Icon(icon, size: 30, color: AppColors.espresso),
+              child: Icon(icon, size: 30, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 20),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             if (action != null) ...[const SizedBox(height: 24), action],
           ],

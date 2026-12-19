@@ -30,6 +30,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
     final query = _searchController.text.trim().toLowerCase();
     final now = DateTime.now();
     final shops = state.shopsByDistance
@@ -109,7 +110,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                       vertical: 9,
                     ),
                     decoration: BoxDecoration(
-                      color: _openNowOnly ? AppColors.espresso : Colors.white,
+                      color: _openNowOnly ? colors.primary : colors.surface,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: AppShadows.card,
                     ),
@@ -117,8 +118,8 @@ class _ShopListScreenState extends State<ShopListScreen> {
                       'Открыто сейчас',
                       style: textTheme.labelMedium?.copyWith(
                         color: _openNowOnly
-                            ? Colors.white
-                            : AppColors.textPrimary,
+                            ? colors.onPrimary
+                            : colors.onSurface,
                       ),
                     ),
                   ),
@@ -131,7 +132,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                     'Геопозиция недоступна, поэтому расстояние до кофеен не '
                     'показано.',
                     style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],

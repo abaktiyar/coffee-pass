@@ -1,25 +1,39 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../data/account_repository.dart';
 import '../data/coffee_shop_repository.dart';
+import '../data/settings_repository.dart';
 import '../data/subscription_repository.dart';
 import '../models/coffee_shop.dart';
+import '../models/payment.dart';
 import '../models/redeem_token.dart';
 import '../models/subscription.dart';
+import '../models/user.dart';
 import '../services/location_service.dart';
 
-/// App-wide state: partner coffee shops, the user's location and their
-/// subscription.
+/// App-wide state: the signed-in user, partner coffee shops, the user's
+/// location and their subscription.
 class AppState extends ChangeNotifier {
   AppState({
+    required this._accountRepository,
     required this._shopRepository,
     required this._subscriptionRepository,
+    required this._settingsRepository,
     required this._locationService,
   });
 
+  final AccountRepository _accountRepository;
   final CoffeeShopRepository _shopRepository;
   final SubscriptionRepository _subscriptionRepository;
+  final SettingsRepository _settingsRepository;
   final LocationService _locationService;
+
+  final _themeMode = ValueNotifier(ThemeMode.system);
+
+  User? _user;
+  bool _isLoadingAccount = true;
 
   List<CoffeeShop> _shops = const [];
   bool _isLoadingShops = false;
@@ -29,6 +43,10 @@ class AppState extends ChangeNotifier {
   Subscription? _subscription;
   bool _isLoadingSubscription = false;
   String? _subscriptionError;
+
+  /// Null when signed out.
+  User? get user => _user;
+  bool get isLoadingAccount => _isLoadingAccount;
 
   List<CoffeeShop> get shops => _shops;
   bool get isLoadingShops => _isLoadingShops;
@@ -60,6 +78,54 @@ class AppState extends ChangeNotifier {
     final userLocation = _userLocation;
     if (userLocation == null) return null;
     return const Distance().as(LengthUnit.Meter, userLocation, shop.location);
+  }
+
+  /// Separate from the other state so that changing it rebuilds only the
+  /// app's theme.
+  ValueListenable<ThemeMode> get themeMode => _themeMode;
+
+  Future<void> start() async {
+    final (user, themeMode) = await (
+      _accountRepository.fetchCurrentUser(),
+      _settingsRepository.fetchThemeMode(),
+    ).wait;
+    _user = user;
+    _themeMode.value = themeMode;
+    _isLoadingAccount = false;
+    notifyListeners();
+    if (_user != null) _loadUserData();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) {
+    _themeMode.value = mode;
+    return _settingsRepository.saveThemeMode(mode);
+  }
+
+  Future<void> signIn() async {
+    _user = await _accountRepository.signIn();
+    notifyListeners();
+    _loadUserData();
+  }
+
+  Future<void> signOut() async {
+    await _accountRepository.signOut();
+    _forgetUser();
+  }
+
+  Future<void> deleteAccount() async {
+    await _accountRepository.deleteAccount();
+    _forgetUser();
+  }
+
+  void _loadUserData() {
+    loadShops();
+    loadSubscription();
+  }
+
+  void _forgetUser() {
+    _user = null;
+    _subscription = null;
+    notifyListeners();
   }
 
   Future<void> loadShops() async {
@@ -105,6 +171,9 @@ class AppState extends ChangeNotifier {
   Future<List<SubscriptionPlan>> fetchPlans() =>
       _subscriptionRepository.fetchPlans();
 
+  Future<List<Payment>> fetchPayments() =>
+      _subscriptionRepository.fetchPayments();
+
   Future<void> subscribe(SubscriptionPlan plan) async {
     _subscription = await _subscriptionRepository.purchase(plan);
     notifyListeners();
@@ -114,6 +183,12 @@ class AppState extends ChangeNotifier {
     final subscription = activeSubscription;
     if (subscription == null) throw StateError('No active subscription');
     return _subscriptionRepository.issueRedeemToken(subscription);
+  }
+
+  @override
+  void dispose() {
+    _themeMode.dispose();
+    super.dispose();
   }
 }
 

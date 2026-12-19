@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// Full-width button: espresso for the main action, white for secondary ones.
+/// Full-width button: filled for the main action, plain for secondary ones.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -21,7 +21,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isSecondary ? AppColors.espresso : Colors.white;
+    final colors = Theme.of(context).colorScheme;
+    final foreground = isSecondary ? colors.onSurface : colors.onPrimary;
     return Pressable(
       onTap: isLoading ? null : onPressed,
       child: AnimatedOpacity(
@@ -31,16 +32,9 @@ class AppButton extends StatelessWidget {
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSecondary ? Colors.white : null,
-            gradient: isSecondary
-                ? null
-                : const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [AppColors.espressoLight, AppColors.espresso],
-                  ),
+            color: isSecondary ? colors.surface : colors.primary,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: isSecondary ? AppShadows.card : AppShadows.raised,
+            boxShadow: AppShadows.card,
           ),
           child: isLoading
               ? CupertinoActivityIndicator(color: foreground)
