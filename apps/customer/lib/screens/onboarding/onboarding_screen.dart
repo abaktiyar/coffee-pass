@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/app_button.dart';
+import 'sign_in_screen.dart';
 
 /// First-launch intro. The last page explains why the app asks for the
 /// location right before iOS shows its permission prompt.
@@ -148,8 +149,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 // prompt that the last page explains.
                 onPressed: _isLastPage
                     ? () {
+                        final state = AppScope.read(context);
+                        if (state.usesEmailSignIn) {
+                          SignInScreen.open(context);
+                          return;
+                        }
                         setState(() => _isStarting = true);
-                        AppScope.read(context).signIn();
+                        state.signIn();
                       }
                     : () => _goToPage(_pageIndex + 1),
               ),

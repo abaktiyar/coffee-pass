@@ -70,9 +70,14 @@ class HistoryScreen extends StatelessWidget {
         parent: BouncingScrollPhysics(),
       ),
       slivers: [
-        const CupertinoSliverNavigationBar(
-          largeTitle: Text('История'),
+        CupertinoSliverNavigationBar(
+          largeTitle: const Text('История'),
           transitionBetweenRoutes: false,
+          trailing: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => _confirmSignOut(context),
+            child: const Text('Выйти'),
+          ),
         ),
         CupertinoSliverRefreshControl(onRefresh: state.loadHistory),
         SliverSafeArea(
@@ -86,6 +91,29 @@ class HistoryScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<void> _confirmSignOut(BuildContext context) async {
+  final state = AppScope.read(context);
+  final confirmed = await showCupertinoDialog<bool>(
+    context: context,
+    builder: (context) => CupertinoAlertDialog(
+      title: const Text('Выйти из аккаунта?'),
+      content: Text(state.email),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Отмена'),
+        ),
+        CupertinoDialogAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Выйти'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed ?? false) await state.signOut();
 }
 
 class _TodaySummary extends StatelessWidget {

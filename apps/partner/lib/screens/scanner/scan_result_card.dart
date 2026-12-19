@@ -221,6 +221,10 @@ extension on RejectionReason {
     RejectionReason.notCoffeePass => 'Это не код Coffee Pass',
     RejectionReason.alreadyUsed => 'Код уже использован',
     RejectionReason.noCupsLeft => 'Чашки закончились',
+    RejectionReason.expired => 'Код устарел',
+    RejectionReason.noSubscription => 'Подписка не активна',
+    RejectionReason.dailyLimit => 'На сегодня хватит',
+    RejectionReason.shopPaused => 'Приём на паузе',
   };
 
   String get hint => switch (this) {
@@ -231,5 +235,16 @@ extension on RejectionReason {
     RejectionReason.noCupsLeft =>
       'Чашки на этот месяц закончились. Клиент может сменить тариф '
           'в приложении.',
+    RejectionReason.expired =>
+      'Код действует минуту. Попросите клиента показать новый: приложение '
+          'обновляет его само.',
+    RejectionReason.noSubscription =>
+      'У клиента закончилась или отменена подписка. Её можно оформить '
+          'в приложении.',
+    RejectionReason.dailyLimit =>
+      'По подписке — не больше двух чашек в день. Приходите завтра!',
+    RejectionReason.shopPaused =>
+      'Приём подписчиков в этой кофейне сейчас на паузе. Обратитесь '
+          'к команде Coffee Pass.',
   };
 }

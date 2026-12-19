@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../data/backend_error.dart';
 import '../../models/redeem_token.dart';
 import '../../models/subscription.dart';
 import '../../state/app_state.dart';
@@ -29,6 +31,12 @@ class _QrScreenState extends State<QrScreen> {
   RedeemToken? _token;
   bool _isIssuingToken = false;
   bool _tokenFailed = false;
+  String? _tokenError;
+
+  /// Asks the server every few seconds whether the barista has used the code
+  /// on screen, so the cups update and a fresh code appears right away.
+  int _ticks = 0;
+  bool _isCheckingToken = false;
 
   /// Ticks every second while this tab is visible: updates the countdown and
   /// replaces the token when it expires.
@@ -63,6 +71,7 @@ class _QrScreenState extends State<QrScreen> {
             token.subscriptionId != subscription.id ||
             !token.isValidAt(DateTime.now()));
     if (needsToken && !_isIssuingToken && !_tokenFailed) _issueToken();
+    if (!needsToken && token != null && ++_ticks % 3 == 0) _checkToken(token);
     setState(() {});
   }
 
@@ -70,14 +79,44 @@ class _QrScreenState extends State<QrScreen> {
     setState(() {
       _isIssuingToken = true;
       _tokenFailed = false;
+      _tokenError = null;
     });
     try {
       final token = await AppScope.read(context).issueRedeemToken();
       if (mounted) setState(() => _token = token);
-    } catch (_) {
-      if (mounted) setState(() => _tokenFailed = true);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _tokenFailed = true;
+          _tokenError = describeError(
+            error,
+            fallback: 'Не удалось получить код',
+          );
+        });
+      }
     } finally {
       if (mounted) setState(() => _isIssuingToken = false);
+    }
+  }
+
+  Future<void> _checkToken(RedeemToken token) async {
+    if (_isCheckingToken) return;
+    _isCheckingToken = true;
+    final state = AppScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (await state.checkRedeemed(token) && mounted && _token == token) {
+        HapticFeedback.mediumImpact();
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Чашка списана. Приятного кофе!')),
+        );
+        // The next tick asks for a new code, if a cup is left for today.
+        setState(() => _token = null);
+      }
+    } catch (_) {
+      // Offline for a moment: the next check will tell.
+    } finally {
+      _isCheckingToken = false;
     }
   }
 
@@ -203,9 +242,13 @@ class _QrScreenState extends State<QrScreen> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            'Не удалось получить код',
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.espresso),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              _tokenError ?? 'Не удалось получить код',
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.espresso),
+            ),
           ),
           CupertinoButton(
             onPressed: _issueToken,

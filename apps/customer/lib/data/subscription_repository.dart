@@ -6,7 +6,9 @@ import '../models/redeem_token.dart';
 import '../models/subscription.dart';
 
 /// Subscription plans, the user's subscription and the QR codes used to
-/// redeem cups. Works in memory until the backend exists.
+/// redeem cups. This one works in memory with sample data (tests,
+/// `--dart-define=SAMPLE_DATA=true`); [SupabaseSubscriptionRepository] is the
+/// real one.
 class SubscriptionRepository {
   SubscriptionRepository({this._activeSubscription});
 
@@ -46,6 +48,9 @@ class SubscriptionRepository {
       expiresAt: DateTime(now.year, now.month + 1, now.day),
     );
   }
+
+  /// Sample codes are never scanned, so they are never redeemed.
+  Future<bool> isRedeemed(RedeemToken token) async => false;
 
   /// The real backend must sign the token so the barista's app can verify it;
   /// a token generated on the device is only good for trying out the UI.

@@ -2,8 +2,9 @@ import 'package:latlong2/latlong.dart';
 
 import '../models/coffee_shop.dart';
 
-/// Partner coffee shops. Serves sample data around central Almaty until the
-/// backend exists.
+/// Partner coffee shops. This one serves sample data around central Almaty
+/// (tests, `--dart-define=SAMPLE_DATA=true`);
+/// [SupabaseCoffeeShopRepository] is the real one.
 class CoffeeShopRepository {
   Future<List<CoffeeShop>> fetchShops() async {
     await Future<void>.delayed(const Duration(milliseconds: 400));

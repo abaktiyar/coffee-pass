@@ -17,7 +17,23 @@ class Redemption {
   final DateTime redeemedAt;
 }
 
-enum RejectionReason { notCoffeePass, alreadyUsed, noCupsLeft }
+enum RejectionReason {
+  notCoffeePass,
+  alreadyUsed,
+  noCupsLeft,
+
+  /// The code is older than a minute: the customer's app shows a new one.
+  expired,
+
+  /// The customer's subscription ended or was cancelled.
+  noSubscription,
+
+  /// The customer already had today's cups (2 a day, at all shops together).
+  dailyLimit,
+
+  /// This shop is paused for subscribers (rush hour).
+  shopPaused,
+}
 
 sealed class RedeemResult {
   const RedeemResult();

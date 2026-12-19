@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/backend_error.dart';
 import '../../models/subscription.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
@@ -46,10 +47,15 @@ class _PlansScreenState extends State<PlansScreen> {
         SnackBar(content: Text('Подписка «${plan.title}» оформлена')),
       );
       Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Не удалось оформить подписку. Попробуйте ещё раз.'),
+        SnackBar(
+          content: Text(
+            describeError(
+              error,
+              fallback: 'Не удалось оформить подписку. Попробуйте ещё раз.',
+            ),
+          ),
         ),
       );
     } finally {

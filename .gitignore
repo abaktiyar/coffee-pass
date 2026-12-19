@@ -1,1 +1,3 @@
 .DS_Store
+# Local only: test account passwords, never commit
+*.local.*

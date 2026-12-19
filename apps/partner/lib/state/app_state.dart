@@ -1,22 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/account_repository.dart';
+import '../data/backend_error.dart';
 import '../data/redemption_repository.dart';
 import '../models/redeem_code.dart';
 import '../models/redemption.dart';
 import '../models/shop.dart';
 
 class AppState extends ChangeNotifier {
-  AppState({required this._repository});
+  AppState({required this._repository, AccountRepository? account})
+    : _account = account ?? AccountRepository();
 
   final RedemptionRepository _repository;
+  final AccountRepository _account;
 
+  late bool _isSignedIn = _account.isSignedIn;
   Shop? _shop;
+  String? _shopError;
   List<Redemption> _todayRedemptions = const [];
   bool _isLoadingHistory = false;
   String? _historyError;
 
-  /// Null while loading.
+  bool get isSignedIn => _isSignedIn;
+
+  /// The account in use, shown so the barista can tell.
+  String get email => _account.email;
+
+  /// Null while loading, or if it couldn't be loaded (see [shopError]).
   Shop? get shop => _shop;
+
+  /// Why the shop couldn't be loaded, e.g. the account isn't on a shop's team.
+  String? get shopError => _shopError;
 
   /// Newest first.
   List<Redemption> get todayRedemptions => _todayRedemptions;
@@ -24,8 +38,47 @@ class AppState extends ChangeNotifier {
   String? get historyError => _historyError;
 
   Future<void> start() async {
-    loadHistory();
-    _shop = await _repository.fetchShop();
+    if (!_isSignedIn) return;
+    // The shop first: the history is that shop's.
+    await loadShop();
+    if (_shop != null) await loadHistory();
+  }
+
+  Future<void> loadShop() async {
+    _shopError = null;
+    notifyListeners();
+    try {
+      _shop = await _repository.fetchShop();
+    } catch (error) {
+      _shopError = describeError(
+        error,
+        fallback:
+            'Не удалось загрузить кофейню. Проверьте подключение к интернету.',
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Throws if signing in fails; [describeError] words the reason.
+  Future<void> signIn({required String email, required String password}) async {
+    await _account.signIn(email: email, password: password);
+    _isSignedIn = true;
+    notifyListeners();
+    await start();
+  }
+
+  Future<void> signOut() async {
+    await _account.signOut();
+    forgetSignedOutUser();
+  }
+
+  /// The session ended (signed out, expired): back to the sign-in screen.
+  void forgetSignedOutUser() {
+    if (!_isSignedIn) return;
+    _isSignedIn = false;
+    _shop = null;
+    _shopError = null;
+    _todayRedemptions = const [];
     notifyListeners();
   }
 

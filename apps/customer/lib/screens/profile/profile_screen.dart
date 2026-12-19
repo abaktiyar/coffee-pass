@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/backend_error.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../utils/format.dart';
@@ -176,7 +177,7 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Text(user.name, style: theme.textTheme.titleLarge),
                           const SizedBox(height: 2),
-                          Text(user.phone, style: mutedStyle),
+                          Text(user.contact, style: mutedStyle),
                         ],
                       ),
                     ],
@@ -271,11 +272,29 @@ class ProfileScreen extends StatelessWidget {
                           context,
                           title: 'Удалить аккаунт?',
                           message:
-                              'Аккаунт, подписка и история платежей будут '
-                              'удалены. Это нельзя отменить.',
+                              'Аккаунт и подписка будут удалены. Записи об '
+                              'оплатах останутся без ваших данных — их нужно '
+                              'хранить для бухгалтерии. Это нельзя отменить.',
                           action: 'Удалить',
                         )) {
-                          await state.deleteAccount();
+                          if (!context.mounted) return;
+                          final messenger = ScaffoldMessenger.of(context);
+                          try {
+                            await state.deleteAccount();
+                          } catch (error) {
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  describeError(
+                                    error,
+                                    fallback:
+                                        'Не удалось удалить аккаунт. '
+                                        'Проверьте интернет.',
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
                         }
                       },
                     ),

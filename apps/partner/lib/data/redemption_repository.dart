@@ -2,7 +2,9 @@ import '../models/redeem_code.dart';
 import '../models/redemption.dart';
 import '../models/shop.dart';
 
-/// Works in memory with sample customers until the backend exists.
+/// Works in memory with sample customers (tests,
+/// `--dart-define=SAMPLE_DATA=true`); [SupabaseRedemptionRepository] is the
+/// real one.
 class RedemptionRepository {
   RedemptionRepository({
     this._networkDelay = const Duration(milliseconds: 400),

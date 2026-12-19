@@ -101,8 +101,27 @@ class AppState extends ChangeNotifier {
     return _settingsRepository.saveThemeMode(mode);
   }
 
-  Future<void> signIn() async {
-    _user = await _accountRepository.signIn();
+  /// True when signing in asks for an email and a password (the real
+  /// backend); false for the sample account, which signs in at once.
+  bool get usesEmailSignIn => _accountRepository.usesEmailSignIn;
+
+  /// Throws if signing in fails; [describeError] words the reason.
+  Future<void> signIn({String email = '', String password = ''}) async {
+    _user = await _accountRepository.signIn(email: email, password: password);
+    notifyListeners();
+    _loadUserData();
+  }
+
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    _user = await _accountRepository.signUp(
+      name: name,
+      email: email,
+      password: password,
+    );
     notifyListeners();
     _loadUserData();
   }
@@ -110,6 +129,12 @@ class AppState extends ChangeNotifier {
   Future<void> signOut() async {
     await _accountRepository.signOut();
     _forgetUser();
+  }
+
+  /// The session ended without the user asking (e.g. it expired or the
+  /// account was removed): back to the intro.
+  void forgetSignedOutUser() {
+    if (_user != null) _forgetUser();
   }
 
   Future<void> deleteAccount() async {
@@ -183,6 +208,13 @@ class AppState extends ChangeNotifier {
     final subscription = activeSubscription;
     if (subscription == null) throw StateError('No active subscription');
     return _subscriptionRepository.issueRedeemToken(subscription);
+  }
+
+  /// Whether a barista has used [token]. Once one has, the cups are reloaded.
+  Future<bool> checkRedeemed(RedeemToken token) async {
+    final redeemed = await _subscriptionRepository.isRedeemed(token);
+    if (redeemed) await loadSubscription();
+    return redeemed;
   }
 
   @override
