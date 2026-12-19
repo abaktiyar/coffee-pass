@@ -8,6 +8,7 @@ what we owe each coffee shop. All the rules live in the database as functions th
 | --- | --- |
 | `supabase/migrations/` | Tables, rules and access rights. A new change goes in a new file; never edit one that is already applied. |
 | `supabase/seed.sql` | The 3 plans and the 8 sample coffee shops the apps showed before (demo data). |
+| `scripts/live-check.sql` | A live check that leaves nothing behind (see below). |
 | `tests/` | Every rule tested against the real migration in an in-memory PostgreSQL (PGlite). No Docker needed. |
 
 ```sh
@@ -17,6 +18,10 @@ npm test      # 42 tests, about 30 s
 ```
 
 Supabase project: `coffee-pass`, region Frankfurt, URL `https://cvxpakjagdwvncbhtqxr.supabase.co`.
+Applied there on 2026-12-19 through the dashboard SQL editor: `20261219000000_init.sql` and `seed.sql`
+(nightly payouts job `coffee-pass-nightly-payouts`, `0 22 * * *` UTC). `scripts/live-check.sql` runs a whole
+customer and barista flow on the live database and rolls it back; paste it into the SQL editor after a change.
+Until the Supabase CLI is set up, apply each new migration the same way and note it here.
 The apps use the URL and the public **anon** key only. Never put the service_role key or the database password in
 an app or in this repo (it is public).
 
