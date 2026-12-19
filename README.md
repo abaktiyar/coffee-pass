@@ -1,17 +1,11 @@
-# coffee_pass
+# Coffee Pass
 
-A new Flutter project.
+A coffee subscription for partner coffee shops: subscribers pay monthly, find
+shops nearby and get their cups by showing a QR code at the counter.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Folder | What's inside |
+| --- | --- |
+| [`apps/customer`](apps/customer) | iOS app for coffee drinkers (Flutter) |
+| [`apps/partner`](apps/partner) | App for coffee shops — not started |
+| [`backend`](backend) | API, database and payments — not started |
+| [`docs`](docs) | Product notes and design |
